@@ -1,4 +1,4 @@
-QWTF Live Race Server 1.3
+QWTF Race Server 1.4
 ====================
 
 The server files here are already compiled and run on Windows. Click run_race_server_win.bat to start the server.
@@ -8,6 +8,8 @@ Add maps to fortress/maps.
 Gameplay operates like QWTF Live (https://github.com/QWTF-Live). 
 
 The objective is to go from spawn > flag > capture as fast as possible. Any map with a capture goal works.
+
+There are also fastest flag touch and button press modes.
 
 To play:
 
@@ -20,6 +22,12 @@ If 'race' is selected before class, Soldier will be chosen by default.
 Change map with 'cmd votemap mapname' or the new Map Menu
 
 ---------------
+
+Version 1.4
+
+-Rebranded to QWTF Race
+
+-Time is now accurate to 1ms.
 
 Version 1.3
 
