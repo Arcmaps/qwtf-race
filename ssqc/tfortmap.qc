@@ -1724,6 +1724,8 @@ void () DelayedResult = {
 
 void (entity Goal, entity AP, float addb) DoResults = {
     local entity te;
+    if (race_mode && AP == race_active_racer && AP.race_state == RACE_STATE_RUNNING)
+        Race_SnapshotEventTarget(Goal);
     local float winners;
     local float gotone;
 
@@ -2242,6 +2244,9 @@ void RemoveFlagFollow(entity player)
 }
 
 void (entity Item, entity AP, entity Goal) tfgoalitem_GiveToPlayer = {
+    if (race_mode && AP == race_active_racer && AP.race_state == RACE_STATE_RUNNING)
+        Race_SnapshotEventTarget(Item);
+
     Item.effects = 0;
 
     Item.owner = AP;

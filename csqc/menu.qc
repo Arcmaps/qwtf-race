@@ -70,7 +70,7 @@ void Menu_Cancel() ;
 fo_menu* InProgressMenu;
 fo_menu* CurrentMenu;
 
-static string qwtf_live = "^7QWTF^8.^1LIVE ^4RACE";
+static string qwtf_live = "^7QWTF ^4RACE";
 
 fo_menu_option MenuSpacer = {"","","","",FO_MENU_STATE_SPACER};
 
@@ -96,8 +96,8 @@ var fo_menu FO_MENU_GAME = {
         {"4","Top 10 Map Records", "","Display top 10 fastest times in console",FO_MENU_STATE_NORMAL,{localcmd("cmd top10\n"); Menu_Cancel();},MENU_BUTTON},
         {"5","Server Admin", "","Admin options for the server",FO_MENU_STATE_DISABLED,{TF_Menu_Admin_Main(TRUE);},MENU_BUTTON},
         {"6","Race Queue", "","View current racer and waiting queue",FO_MENU_STATE_NORMAL,{localcmd("cmd queue\n"); Menu_Cancel();},MENU_BUTTON},
-        {"7","Map Menu", "","",FO_MENU_STATE_NORMAL,{showVoteMenu(TRUE);},MENU_BUTTON},
-        {"8","Race Mode", "","Switch between Cap, Touch, and Press modes",FO_MENU_STATE_NORMAL,{TF_Menu_RaceMode(TRUE);},MENU_BUTTON},
+        {"7","Change Map", "","",FO_MENU_STATE_NORMAL,{showVoteMenu(TRUE);},MENU_BUTTON},
+        {"8","Change Race Mode", "","Switch between Cap, Touch, and Press modes",FO_MENU_STATE_NORMAL,{TF_Menu_RaceMode(TRUE);},MENU_BUTTON},
         MenuSpacer,
         {"0","Main Menu","","",FO_MENU_STATE_NORMAL,{localcmd("tf_menu main\n"); Menu_Cancel();},MENU_BUTTON},
     }, 11, TRUE
@@ -107,7 +107,7 @@ var fo_menu FO_MENU_GAME_SPECTATOR = {
         {"1","Join Game", "","",FO_MENU_STATE_NORMAL,{localcmd("join\n"); Menu_Cancel(); },MENU_BUTTON},
         MenuSpacer,
         {"3","Server Admin", "","",FO_MENU_STATE_DISABLED,{TF_Menu_Admin_Main(TRUE);},MENU_BUTTON},
-        {"4","Map Menu", "","",FO_MENU_STATE_NORMAL,{showVoteMenu(TRUE);},MENU_BUTTON},
+        {"4","Change Map", "","",FO_MENU_STATE_NORMAL,{showVoteMenu(TRUE);},MENU_BUTTON},
         MenuSpacer,
         {"0","Main Menu","","",FO_MENU_STATE_NORMAL,{localcmd("tf_menu main\n"); Menu_Cancel();},MENU_BUTTON},
     }, 6, TRUE

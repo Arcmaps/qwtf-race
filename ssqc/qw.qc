@@ -817,6 +817,8 @@ entity race_pending_capture_player;
 .float race_afk_waiting;
 .float race_synced_team;
 .float race_synced_pc;
+.vector race_prev_origin;
+.float race_prev_time;
 
 void () Race_Init;
 entity () Race_GetBlueSpawn;
@@ -837,3 +839,5 @@ void (entity pl) Race_OnButtonPress;
 void (entity pl, float newmode) Race_Cmd_SetSubmode;
 void (entity pl) Race_OnPlayerDie;
 void (entity pl) Race_PreThink;
+void (entity pl) Race_PostThink;
+void (entity target_ent) Race_SnapshotEventTarget;

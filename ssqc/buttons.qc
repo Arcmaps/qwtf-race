@@ -44,6 +44,7 @@ void () button_fire = {
         return;
 
     if (race_mode && race_submode == RACE_SUBMODE_PRESS && self.enemy != world && self.enemy.classname == "player") {
+        Race_SnapshotEventTarget(self);
         Race_OnButtonPress(self.enemy);
     }
 

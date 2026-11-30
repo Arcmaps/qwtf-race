@@ -47,6 +47,80 @@ static float race_waiting_count;
 
 static string race_last_server_status;
 
+static entity race_ev_ent;
+static vector race_ev_bmin;
+static vector race_ev_bmax;
+static float race_ev_grow;
+
+static float (vector from, vector to, vector pmins, vector pmaxs, vector bmin, vector bmax, float grow) Race_SweepFraction = {
+    vector lo = bmin - pmaxs - [grow, grow, grow];
+    vector hi = bmax - pmins + [grow, grow, grow];
+    vector d = to - from;
+    float tmin = -1000000000;
+    float tmax = 1000000000;
+
+    for (float a = 0; a < 3; a++) {
+        float p = from[a];
+        float dd = d[a];
+        float l = lo[a];
+        float h = hi[a];
+        if (dd == 0) {
+            if (p < l || p > h)
+                return -1;
+            continue;
+        }
+        float t1 = (l - p) / dd;
+        float t2 = (h - p) / dd;
+        if (t1 > t2) {
+            float sw = t1;
+            t1 = t2;
+            t2 = sw;
+        }
+        tmin = max(tmin, t1);
+        tmax = min(tmax, t2);
+    }
+
+    if (tmin > tmax || tmax < 0 || tmin > 1)
+        return -1;
+    return max(tmin, 0);
+};
+
+void (entity target_ent) Race_SnapshotEventTarget = {
+    if (target_ent == world) {
+        race_ev_ent = world;
+        return;
+    }
+    race_ev_ent = target_ent;
+    if (target_ent.solid == SOLID_BSP || target_ent.solid == SOLID_BBOX || target_ent.solid == SOLID_SLIDEBOX) {
+        race_ev_bmin = target_ent.absmin + '1 1 1';
+        race_ev_bmax = target_ent.absmax - '1 1 1';
+        race_ev_grow = 0.0625;
+    } else {
+        race_ev_bmin = target_ent.absmin;
+        race_ev_bmax = target_ent.absmax;
+        race_ev_grow = 1.03125;
+    }
+};
+
+static float (entity pl) Race_GetExactEventTime = {
+    if (race_ev_ent == world || pl.race_prev_time <= 0)
+        return time;
+
+    float dt = time - pl.race_prev_time;
+    if (dt <= 0 || dt > 0.05)
+        return time;
+
+    if (vlen(pl.origin - pl.race_prev_origin) < 0.01)
+        return time;
+
+    float frac = Race_SweepFraction(pl.race_prev_origin, pl.origin, pl.mins, pl.maxs, race_ev_bmin, race_ev_bmax, race_ev_grow);
+    if (frac < 0)
+        frac = 1;
+    return pl.race_prev_time + frac * dt;
+};
+
+
+
 static void (string new_status) Race_SetServerStatus = {
     if (race_last_server_status == new_status && new_status != "")
         return;
@@ -1013,7 +1087,9 @@ static void (entity pl, float sm) Race_CompleteRun = {
     if (!race_mode || pl != race_active_racer || pl.race_state != RACE_STATE_RUNNING)
         return;
 
-    float elapsed = max(0.001, time - pl.race_start_time);
+    float ev_time = Race_GetExactEventTime(pl);
+    race_ev_ent = world;
+    float elapsed = max(0.001, floor((ev_time - pl.race_start_time) * 1000 + 0.5) / 1000);
     float split = (sm == RACE_SUBMODE_CAP) ? pl.race_flag_split_time : 0;
     float prev_map_best = race_best_time;
     float prev_pb = pl.race_best_personal;
@@ -1076,7 +1152,9 @@ void (entity pl) Race_OnFlagPickup = {
     if (pl.race_flag_split_time > 0)
         return;
 
-    pl.race_flag_split_time = max(0.001, time - pl.race_start_time);
+    float split_ev_time = Race_GetExactEventTime(pl);
+    race_ev_ent = world;
+    pl.race_flag_split_time = max(0.001, floor((split_ev_time - pl.race_start_time) * 1000 + 0.5) / 1000);
     race_split_time = pl.race_flag_split_time;
 
     bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s grabbed the enemy flag at ^3%s^7!\n",
@@ -1160,6 +1238,13 @@ void (entity pl) Race_PreThink = {
     }
 };
 
+void (entity pl) Race_PostThink = {
+    if (pl == race_active_racer && pl.race_state == RACE_STATE_RUNNING) {
+        pl.race_prev_origin = pl.origin;
+        pl.race_prev_time = time;
+    }
+};
+
 void () Race_Controller_Think = {
     self.nextthink = time + 0.05;
 
@@ -1227,6 +1312,8 @@ void () Race_Controller_Think = {
                 r.angles = spot.angles;
             }
             r.velocity = '0 0 0';
+            r.race_prev_origin = r.origin;
+            r.race_prev_time = time;
             r.tfstate &= ~(TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
             r.attack_finished = 0;
 
