@@ -1,13 +1,15 @@
 {
   "map": "sunnyramps",
   "records": [
-    {"rank": 1, "racer": "arc", "time": 18.617, "split": 11.051, "class": "Soldier", "date": "2026-11-15 20:10"},
-    {"rank": 2, "racer": "arc", "time": 19.101, "split": 12.510, "class": "Soldier", "date": "2026-11-15 20:10"},
-    {"rank": 3, "racer": "[r3m]bill", "time": 19.322, "split": 11.535, "class": "Combat Medic", "date": "2026-11-19 07:30"},
-    {"rank": 4, "racer": "[r3m]bill", "time": 19.474, "split": 13.039, "class": "Combat Medic", "date": "2026-11-19 07:33"},
-    {"rank": 5, "racer": "[r3m]bill", "time": 19.690, "split": 10.422, "class": "Combat Medic", "date": "2026-11-19 07:33"},
-    {"rank": 6, "racer": "arc", "time": 20.688, "split": 12.459, "class": "Soldier", "date": "2026-11-15 20:08"},
-    {"rank": 7, "racer": "arc", "time": 21.118, "split": 13.500, "class": "Soldier", "date": "2026-11-15 20:09"},
-    {"rank": 8, "racer": "arc", "time": 21.151, "split": 14.079, "class": "Soldier", "date": "2026-11-15 20:09"}
+    {"rank": 1, "racer": "arc", "time": 15.779, "split": 9.552, "class": "Soldier", "date": "2026-11-25 12:06"},
+    {"rank": 2, "racer": "arc", "time": 16.122, "split": 10.194, "class": "Soldier", "date": "2026-11-25 12:03"},
+    {"rank": 3, "racer": "arc", "time": 16.178, "split": 10.224, "class": "Soldier", "date": "2026-11-25 11:59"},
+    {"rank": 4, "racer": "player", "time": 16.440, "split": 11.059, "class": "Soldier", "date": "2026-11-25 02:04"},
+    {"rank": 5, "racer": "player", "time": 16.468, "split": 10.800, "class": "Soldier", "date": "2026-11-25 01:56"},
+    {"rank": 6, "racer": "player", "time": 17.451, "split": 12.082, "class": "Soldier", "date": "2026-11-25 02:01"},
+    {"rank": 7, "racer": "player", "time": 17.733, "split": 10.986, "class": "Soldier", "date": "2026-11-25 02:01"},
+    {"rank": 8, "racer": "arc", "time": 17.948, "split": 9.823, "class": "Combat Medic", "date": "2026-11-22 14:10"},
+    {"rank": 9, "racer": "player", "time": 18.614, "split": 12.049, "class": "Soldier", "date": "2026-11-25 01:59"},
+    {"rank": 10, "racer": "arc", "time": 18.617, "split": 11.051, "class": "Soldier", "date": "2026-11-15 20:10"}
   ]
 }

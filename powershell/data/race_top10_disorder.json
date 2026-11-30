@@ -1,11 +1,15 @@
 {
   "map": "disorder",
   "records": [
-    {"rank": 1, "racer": "arc", "time": 16.334, "split": 8.313, "class": "Engineer", "date": "2026-11-16 19:57"},
-    {"rank": 2, "racer": "arc", "time": 17.312, "split": 8.423, "class": "Soldier", "date": "2026-11-16 19:54"},
-    {"rank": 3, "racer": "arc", "time": 18.219, "split": 8.794, "class": "Soldier", "date": "2026-11-16 19:53"},
-    {"rank": 4, "racer": "arc", "time": 19.632, "split": 11.195, "class": "Engineer", "date": "2026-11-16 19:49"},
-    {"rank": 5, "racer": "arc", "time": 20.786, "split": 9.502, "class": "Soldier", "date": "2026-11-16 19:52"},
-    {"rank": 6, "racer": "arc", "time": 21.171, "split": 8.561, "class": "Engineer", "date": "2026-11-16 19:51"}
+    {"rank": 1, "racer": "arc", "time": 14.516, "split": 7.301, "class": "Combat Medic", "date": "2026-11-22 21:44"},
+    {"rank": 2, "racer": "arc", "time": 14.577, "split": 7.349, "class": "Combat Medic", "date": "2026-11-22 21:44"},
+    {"rank": 3, "racer": "arc", "time": 14.806, "split": 7.838, "class": "Combat Medic", "date": "2026-11-22 21:41"},
+    {"rank": 4, "racer": "arc", "time": 14.861, "split": 7.295, "class": "Combat Medic", "date": "2026-11-22 21:43"},
+    {"rank": 5, "racer": "arc", "time": 16.280, "split": 7.414, "class": "Engineer", "date": "2026-11-22 13:31"},
+    {"rank": 6, "racer": "arc", "time": 16.334, "split": 8.313, "class": "Engineer", "date": "2026-11-16 19:57"},
+    {"rank": 7, "racer": "arc", "time": 16.754, "split": 7.264, "class": "Engineer", "date": "2026-11-22 13:30"},
+    {"rank": 8, "racer": "arc", "time": 17.312, "split": 8.423, "class": "Soldier", "date": "2026-11-16 19:54"},
+    {"rank": 9, "racer": "arc", "time": 18.219, "split": 8.793, "class": "Soldier", "date": "2026-11-16 19:53"},
+    {"rank": 10, "racer": "arc", "time": 19.632, "split": 11.195, "class": "Engineer", "date": "2026-11-16 19:49"}
   ]
 }

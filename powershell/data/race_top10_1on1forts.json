@@ -1,8 +1,15 @@
 {
   "map": "1on1forts",
   "records": [
-    {"rank": 1, "racer": "arc", "time": 9.453, "split": 6.385, "class": "Pyro", "date": "2026-11-16 21:55"},
-    {"rank": 2, "racer": "arc", "time": 9.966, "split": 6.300, "class": "Pyro", "date": "2026-11-16 21:49"},
-    {"rank": 3, "racer": "arc", "time": 11.481, "split": 6.947, "class": "Soldier", "date": "2026-11-16 21:47"}
+    {"rank": 1, "racer": "arc", "time": 8.825, "split": 5.926, "class": "Pyro", "date": "2026-11-30 09:51"},
+    {"rank": 2, "racer": "arc", "time": 8.867, "split": 6.046, "class": "Pyro", "date": "2026-11-27 20:01"},
+    {"rank": 3, "racer": "arc", "time": 9.007, "split": 6.069, "class": "Pyro", "date": "2026-11-27 19:56"},
+    {"rank": 4, "racer": "arc", "time": 9.026, "split": 5.906, "class": "Pyro", "date": "2026-11-27 20:00"},
+    {"rank": 5, "racer": "arc", "time": 9.160, "split": 5.936, "class": "Pyro", "date": "2026-11-27 20:06"},
+    {"rank": 6, "racer": "arc", "time": 9.210, "split": 5.908, "class": "Pyro", "date": "2026-11-27 19:57"},
+    {"rank": 7, "racer": "arc", "time": 9.453, "split": 6.385, "class": "Pyro", "date": "2026-11-16 21:55"},
+    {"rank": 8, "racer": "arc", "time": 9.578, "split": 6.419, "class": "Pyro", "date": "2026-11-27 19:53"},
+    {"rank": 9, "racer": "arc", "time": 9.965, "split": 6.300, "class": "Pyro", "date": "2026-11-16 21:49"},
+    {"rank": 10, "racer": "arc", "time": 11.481, "split": 6.947, "class": "Soldier", "date": "2026-11-16 21:47"}
   ]
 }

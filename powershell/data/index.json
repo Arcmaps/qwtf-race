@@ -1,21 +1,21 @@
 {
-    "updated":  "2026-11-22T05:52:57.3567863Z",
+    "updated":  "2026-11-30T16:52:25.5919824Z",
     "maps":  [
                  {
                      "map":  "1on1forts",
                      "file":  "race_top10_1on1forts.json",
-                     "records":  3,
-                     "best":  9.453,
+                     "records":  10,
+                     "best":  8.825,
                      "holder":  "arc",
-                     "updated":  "2026-11-17T04:55:19.1328306Z"
+                     "updated":  "2026-11-30T16:51:32.9340203Z"
                  },
                  {
                      "map":  "2farms",
                      "file":  "race_top10_2farms.json",
                      "records":  10,
-                     "best":  12.359,
+                     "best":  10.576,
                      "holder":  "arc",
-                     "updated":  "2026-11-16T06:51:02.3527569Z"
+                     "updated":  "2026-11-30T05:42:30.6786727Z"
                  },
                  {
                      "map":  "32smooth",
@@ -47,15 +47,15 @@
                      "records":  10,
                      "best":  13.080,
                      "holder":  "arc",
-                     "updated":  "2026-11-21T03:26:08.8648750Z"
+                     "updated":  "2026-11-25T02:59:36.4293036Z"
                  },
                  {
                      "map":  "8-1",
                      "file":  "race_top10_8-1.json",
                      "records":  10,
-                     "best":  15.213,
+                     "best":  14.397,
                      "holder":  "arc",
-                     "updated":  "2026-11-22T02:40:06.2917472Z"
+                     "updated":  "2026-11-28T19:15:47.6489302Z"
                  },
                  {
                      "map":  "alchemy",
@@ -66,20 +66,28 @@
                      "updated":  "2026-11-17T04:42:36.4913246Z"
                  },
                  {
+                     "map":  "canalzon",
+                     "file":  "race_top10_canalzon_touch.json",
+                     "records":  10,
+                     "best":  4.711,
+                     "holder":  "arc",
+                     "updated":  "2026-11-28T03:37:07.8600596Z"
+                 },
+                 {
                      "map":  "desperat",
                      "file":  "race_top10_desperat.json",
                      "records":  10,
-                     "best":  9.500,
-                     "holder":  "[r3m]bill",
-                     "updated":  "2026-11-19T14:36:00.6276471Z"
+                     "best":  8.882,
+                     "holder":  "arc",
+                     "updated":  "2026-11-27T22:31:41.4496478Z"
                  },
                  {
                      "map":  "disorder",
                      "file":  "race_top10_disorder.json",
-                     "records":  6,
-                     "best":  16.334,
+                     "records":  10,
+                     "best":  14.516,
                      "holder":  "arc",
-                     "updated":  "2026-11-17T02:57:36.0052730Z"
+                     "updated":  "2026-11-23T04:44:51.4338088Z"
                  },
                  {
                      "map":  "dragongod2",
@@ -109,9 +117,9 @@
                      "map":  "etf_xpress",
                      "file":  "race_top10_etf_xpress.json",
                      "records":  10,
-                     "best":  10.014,
+                     "best":  9.831,
                      "holder":  "arc",
-                     "updated":  "2026-11-19T03:26:37.8816700Z"
+                     "updated":  "2026-11-28T03:12:37.8156545Z"
                  },
                  {
                      "map":  "excel3",
@@ -164,10 +172,18 @@
                  {
                      "map":  "ff-swoop",
                      "file":  "race_top10_ff-swoop.json",
+                     "records":  10,
+                     "best":  15.998,
+                     "holder":  "arc",
+                     "updated":  "2026-11-30T05:51:12.6522857Z"
+                 },
+                 {
+                     "map":  "ff-swoop",
+                     "file":  "race_top10_ff-swoop_press.json",
                      "records":  2,
-                     "best":  29.351,
-                     "holder":  "shock",
-                     "updated":  "2026-11-20T21:58:29.4485656Z"
+                     "best":  8.829,
+                     "holder":  "[r3m]bill",
+                     "updated":  "2026-11-25T10:13:28.6981165Z"
                  },
                  {
                      "map":  "genders2",
@@ -191,7 +207,7 @@
                      "records":  10,
                      "best":  15.387,
                      "holder":  "arc",
-                     "updated":  "2026-11-18T22:20:27.9782743Z"
+                     "updated":  "2026-11-28T10:28:40.3089070Z"
                  },
                  {
                      "map":  "long",
@@ -199,7 +215,23 @@
                      "records":  10,
                      "best":  17.418,
                      "holder":  "[r3m]bill",
-                     "updated":  "2026-11-21T23:14:56.7227176Z"
+                     "updated":  "2026-11-23T05:45:29.6787837Z"
+                 },
+                 {
+                     "map":  "long",
+                     "file":  "race_top10_long_touch.json",
+                     "records":  10,
+                     "best":  8.370,
+                     "holder":  "arc",
+                     "updated":  "2026-11-28T03:48:19.3543991Z"
+                 },
+                 {
+                     "map":  "noad2",
+                     "file":  "race_top10_noad2.json",
+                     "records":  10,
+                     "best":  9.511,
+                     "holder":  "arc",
+                     "updated":  "2026-11-27T22:16:11.2039617Z"
                  },
                  {
                      "map":  "optics6",
@@ -213,17 +245,17 @@
                      "map":  "poop",
                      "file":  "race_top10_poop.json",
                      "records":  10,
-                     "best":  10.791,
+                     "best":  9.687,
                      "holder":  "arc",
-                     "updated":  "2026-11-22T05:51:47.9013912Z"
+                     "updated":  "2026-11-28T02:52:30.4955945Z"
                  },
                  {
                      "map":  "preskool",
                      "file":  "race_top10_preskool.json",
-                     "records":  5,
-                     "best":  15.669,
+                     "records":  10,
+                     "best":  15.005,
                      "holder":  "arc",
-                     "updated":  "2026-11-17T18:45:13.2484536Z"
+                     "updated":  "2026-11-23T05:56:43.3020193Z"
                  },
                  {
                      "map":  "qu4d",
@@ -237,17 +269,25 @@
                      "map":  "r123",
                      "file":  "race_top10_r123.json",
                      "records":  10,
-                     "best":  19.304,
+                     "best":  18.418,
                      "holder":  "arc",
-                     "updated":  "2026-11-19T14:34:30.1683227Z"
+                     "updated":  "2026-11-25T23:34:01.9143121Z"
+                 },
+                 {
+                     "map":  "rs_zzr",
+                     "file":  "race_top10_rs_zzr.json",
+                     "records":  4,
+                     "best":  22.349,
+                     "holder":  "arc",
+                     "updated":  "2026-11-30T05:59:09.1480309Z"
                  },
                  {
                      "map":  "sunnyramps",
                      "file":  "race_top10_sunnyramps.json",
-                     "records":  8,
-                     "best":  18.617,
+                     "records":  10,
+                     "best":  15.779,
                      "holder":  "arc",
-                     "updated":  "2026-11-19T14:33:34.0340449Z"
+                     "updated":  "2026-11-25T19:06:16.4786721Z"
                  },
                  {
                      "map":  "wc3",
@@ -256,6 +296,14 @@
                      "best":  10.797,
                      "holder":  "arc",
                      "updated":  "2026-11-17T19:09:42.3149864Z"
+                 },
+                 {
+                     "map":  "xpress3",
+                     "file":  "race_top10_xpress3.json",
+                     "records":  9,
+                     "best":  10.332,
+                     "holder":  "arc",
+                     "updated":  "2026-11-25T23:38:58.2667449Z"
                  },
                  {
                      "map":  "zelda",

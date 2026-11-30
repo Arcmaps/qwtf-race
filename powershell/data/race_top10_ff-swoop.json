@@ -1,7 +1,15 @@
 {
   "map": "ff-swoop",
   "records": [
-    {"rank": 1, "racer": "shock", "time": 29.351, "split": 18.701, "class": "Pyro", "date": "2026-11-20 14:57"},
-    {"rank": 2, "racer": "shock", "time": 32.339, "split": 21.781, "class": "Soldier", "date": "2026-11-20 14:58"}
+    {"rank": 1, "racer": "arc", "time": 15.998, "split": 8.081, "class": "Pyro", "date": "2026-11-29 22:51"},
+    {"rank": 2, "racer": "player", "time": 18.713, "split": 11.030, "class": "Pyro", "date": "2026-11-25 02:14"},
+    {"rank": 3, "racer": "player", "time": 18.862, "split": 11.465, "class": "Pyro", "date": "2026-11-25 02:12"},
+    {"rank": 4, "racer": "player", "time": 19.012, "split": 10.965, "class": "Pyro", "date": "2026-11-25 02:10"},
+    {"rank": 5, "racer": "player", "time": 19.586, "split": 11.773, "class": "Pyro", "date": "2026-11-25 02:17"},
+    {"rank": 6, "racer": "player", "time": 19.810, "split": 11.373, "class": "Pyro", "date": "2026-11-25 02:07"},
+    {"rank": 7, "racer": "player", "time": 19.927, "split": 11.776, "class": "Pyro", "date": "2026-11-25 02:09"},
+    {"rank": 8, "racer": "player", "time": 20.317, "split": 11.503, "class": "Pyro", "date": "2026-11-25 02:09"},
+    {"rank": 9, "racer": "player", "time": 21.747, "split": 11.581, "class": "Pyro", "date": "2026-11-25 02:16"},
+    {"rank": 10, "racer": "shock", "time": 29.351, "split": 18.701, "class": "Pyro", "date": "2026-11-20 14:57"}
   ]
 }

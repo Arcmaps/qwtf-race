@@ -1,0 +1,14 @@
+{
+  "map": "xpress3",
+  "records": [
+    {"rank": 1, "racer": "arc", "time": 10.332, "split": 5.938, "class": "Soldier", "date": "2026-11-25 16:38"},
+    {"rank": 2, "racer": "arc", "time": 10.396, "split": 5.989, "class": "Soldier", "date": "2026-11-25 16:37"},
+    {"rank": 3, "racer": "arc", "time": 10.424, "split": 5.978, "class": "Soldier", "date": "2026-11-25 16:37"},
+    {"rank": 4, "racer": "arc", "time": 10.789, "split": 5.875, "class": "Soldier", "date": "2026-11-25 16:38"},
+    {"rank": 5, "racer": "player", "time": 14.239, "split": 6.439, "class": "Soldier", "date": "2026-11-25 00:59"},
+    {"rank": 6, "racer": "player", "time": 14.343, "split": 5.594, "class": "Soldier", "date": "2026-11-25 00:54"},
+    {"rank": 7, "racer": "player", "time": 14.985, "split": 9.031, "class": "Soldier", "date": "2026-11-25 00:57"},
+    {"rank": 8, "racer": "player", "time": 15.636, "split": 7.094, "class": "Soldier", "date": "2026-11-25 00:56"},
+    {"rank": 9, "racer": "player", "time": 15.854, "split": 7.365, "class": "Soldier", "date": "2026-11-25 00:56"}
+  ]
+}

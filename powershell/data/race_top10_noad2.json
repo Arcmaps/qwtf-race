@@ -1,0 +1,15 @@
+{
+  "map": "noad2",
+  "records": [
+    {"rank": 1, "racer": "arc", "time": 9.511, "split": 5.598, "class": "Pyro", "date": "2026-11-27 15:11"},
+    {"rank": 2, "racer": "arc", "time": 9.516, "split": 5.616, "class": "Pyro", "date": "2026-11-27 15:16"},
+    {"rank": 3, "racer": "arc", "time": 9.651, "split": 5.647, "class": "Pyro", "date": "2026-11-27 15:09"},
+    {"rank": 4, "racer": "arc", "time": 9.659, "split": 5.693, "class": "Pyro", "date": "2026-11-27 15:15"},
+    {"rank": 5, "racer": "arc", "time": 9.709, "split": 5.809, "class": "Pyro", "date": "2026-11-27 15:13"},
+    {"rank": 6, "racer": "arc", "time": 9.726, "split": 5.657, "class": "Pyro", "date": "2026-11-27 15:11"},
+    {"rank": 7, "racer": "arc", "time": 9.831, "split": 5.814, "class": "Pyro", "date": "2026-11-27 15:10"},
+    {"rank": 8, "racer": "arc", "time": 9.924, "split": 6.024, "class": "Soldier", "date": "2026-11-25 22:39"},
+    {"rank": 9, "racer": "arc", "time": 9.937, "split": 6.011, "class": "Soldier", "date": "2026-11-27 14:55"},
+    {"rank": 10, "racer": "arc", "time": 9.966, "split": 6.066, "class": "Soldier", "date": "2026-11-25 23:00"}
+  ]
+}

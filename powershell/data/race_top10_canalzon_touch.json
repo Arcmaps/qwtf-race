@@ -1,0 +1,15 @@
+{
+  "map": "canalzon",
+  "records": [
+    {"rank": 1, "racer": "arc", "time": 4.711, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:34"},
+    {"rank": 2, "racer": "arc", "time": 4.934, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:36"},
+    {"rank": 3, "racer": "arc", "time": 4.948, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:34"},
+    {"rank": 4, "racer": "arc", "time": 4.948, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:33"},
+    {"rank": 5, "racer": "arc", "time": 4.974, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:33"},
+    {"rank": 6, "racer": "arc", "time": 4.975, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:33"},
+    {"rank": 7, "racer": "arc", "time": 5.112, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:30"},
+    {"rank": 8, "racer": "arc", "time": 5.121, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:28"},
+    {"rank": 9, "racer": "arc", "time": 5.134, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:37"},
+    {"rank": 10, "racer": "arc", "time": 5.157, "split": 0.000, "class": "Pyro", "date": "2026-11-27 20:30"}
+  ]
+}

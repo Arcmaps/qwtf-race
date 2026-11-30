@@ -8,8 +8,8 @@
     {"rank": 5, "racer": "arc", "time": 14.334, "split": 6.885, "class": "Soldier", "date": "2026-11-17 18:25"},
     {"rank": 6, "racer": "arc", "time": 14.455, "split": 7.084, "class": "Soldier", "date": "2026-11-15 16:29"},
     {"rank": 7, "racer": "arc", "time": 14.484, "split": 6.801, "class": "Soldier", "date": "2026-11-17 18:20"},
-    {"rank": 8, "racer": "arc", "time": 14.823, "split": 6.955, "class": "Soldier", "date": "2026-11-17 18:22"},
-    {"rank": 9, "racer": "arc", "time": 15.218, "split": 7.106, "class": "Soldier", "date": "2026-11-17 18:20"},
-    {"rank": 10, "racer": "arc", "time": 15.282, "split": 8.039, "class": "Soldier", "date": "2026-11-20 20:18"}
+    {"rank": 8, "racer": "lm", "time": 14.751, "split": 7.496, "class": "Soldier", "date": "2026-11-24 19:59"},
+    {"rank": 9, "racer": "arc", "time": 14.823, "split": 6.955, "class": "Soldier", "date": "2026-11-17 18:22"},
+    {"rank": 10, "racer": "arc", "time": 15.218, "split": 7.106, "class": "Soldier", "date": "2026-11-17 18:20"}
   ]
 }

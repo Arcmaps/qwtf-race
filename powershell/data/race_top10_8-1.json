@@ -1,15 +1,15 @@
 {
   "map": "8-1",
   "records": [
-    {"rank": 1, "racer": "arc", "time": 15.213, "split": 9.285, "class": "Soldier", "date": "2026-11-21 19:30"},
-    {"rank": 2, "racer": "arc", "time": 15.326, "split": 9.114, "class": "Soldier", "date": "2026-11-21 19:40"},
-    {"rank": 3, "racer": "[r3m]bill", "time": 15.542, "split": 9.055, "class": "Pyro", "date": "2026-11-20 05:47"},
-    {"rank": 4, "racer": "[r3m]bill", "time": 15.555, "split": 8.847, "class": "Soldier", "date": "2026-11-20 05:45"},
-    {"rank": 5, "racer": "arc", "time": 15.994, "split": 9.637, "class": "Soldier", "date": "2026-11-21 19:37"},
-    {"rank": 6, "racer": "arc", "time": 16.049, "split": 9.575, "class": "Soldier", "date": "2026-11-19 15:08"},
-    {"rank": 7, "racer": "arc", "time": 16.069, "split": 10.102, "class": "Soldier", "date": "2026-11-19 15:08"},
-    {"rank": 8, "racer": "arc", "time": 16.445, "split": 10.049, "class": "Soldier", "date": "2026-11-19 15:09"},
-    {"rank": 9, "racer": "arc", "time": 16.684, "split": 9.820, "class": "Soldier", "date": "2026-11-19 15:12"},
-    {"rank": 10, "racer": "arc", "time": 16.926, "split": 9.919, "class": "Soldier", "date": "2026-11-19 15:05"}
+    {"rank": 1, "racer": "arc", "time": 14.397, "split": 9.106, "class": "Soldier", "date": "2026-11-28 12:15"},
+    {"rank": 2, "racer": "arc", "time": 15.094, "split": 9.296, "class": "Soldier", "date": "2026-11-28 12:13"},
+    {"rank": 3, "racer": "arc", "time": 15.213, "split": 9.285, "class": "Soldier", "date": "2026-11-21 19:30"},
+    {"rank": 4, "racer": "player", "time": 15.311, "split": 8.979, "class": "Soldier", "date": "2026-11-25 01:13"},
+    {"rank": 5, "racer": "arc", "time": 15.326, "split": 9.114, "class": "Soldier", "date": "2026-11-21 19:40"},
+    {"rank": 6, "racer": "arc", "time": 15.378, "split": 9.671, "class": "Soldier", "date": "2026-11-28 12:00"},
+    {"rank": 7, "racer": "arc", "time": 15.451, "split": 9.471, "class": "Soldier", "date": "2026-11-28 12:01"},
+    {"rank": 8, "racer": "[r3m]bill", "time": 15.542, "split": 9.055, "class": "Pyro", "date": "2026-11-20 05:47"},
+    {"rank": 9, "racer": "[r3m]bill", "time": 15.555, "split": 8.847, "class": "Soldier", "date": "2026-11-20 05:45"},
+    {"rank": 10, "racer": "arc", "time": 15.616, "split": 9.506, "class": "Soldier", "date": "2026-11-28 11:53"}
   ]
 }
