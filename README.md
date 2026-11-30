@@ -27,7 +27,9 @@ Version 1.4
 
 -Rebranded to QWTF Race
 
--Time is now accurate to 1ms.
+-Time is now accurate to 1ms
+
+-Timer starts on first input after countdown ends
 
 Version 1.3
 
