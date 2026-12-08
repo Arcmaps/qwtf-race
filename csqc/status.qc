@@ -300,6 +300,8 @@ string gameClockString() {
         float rmins = floor(relapsed / 60);
         float rsecs = floor(relapsed - rmins * 60);
         return strcat((rmins < 10 ? "0" : ""), ftos(rmins), ":", (rsecs < 10 ? "0" : ""), ftos(rsecs));
+    } else if (rstate == RACE_STATE_ARMED) {
+        return "00:00";
     } else if (rstate == RACE_STATE_COUNTDOWN && rstart > time) {
         float csec = ceil(rstart - time);
         return strcat("00:0", ftos(csec));

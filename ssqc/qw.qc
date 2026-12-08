@@ -833,6 +833,7 @@ void (entity pl) Race_Cmd_Race;
 void (entity pl) Race_Cmd_Unrace;
 void (entity pl) Race_Cmd_Top10;
 void (entity pl) Race_Cmd_Queue;
+void (entity pl) Race_Cmd_Press;
 void (entity pl) Race_OnFlagPickup;
 void (entity pl) Race_OnFlagCapture;
 void (entity pl) Race_OnButtonPress;

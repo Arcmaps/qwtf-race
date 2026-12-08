@@ -894,6 +894,8 @@ void PM_Refresh() {
 DEFCVAR_FLOAT(cl_upspeed, 400);
 void PM_InputFrame() {
     float max_speed = isdemo() ? SPEC_MAXSPEED : pstate_pred.csqc_maxspeed;
+    if (getstatf(STAT_RACE_STATE) == RACE_STATE_ARMED && max_speed <= 0)
+        max_speed = Class_MaxSpeed(WP_PlayerClass());
 
     // cl_smartjump replacement
     float type;

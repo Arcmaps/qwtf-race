@@ -419,22 +419,45 @@ float (string raw, string arg1, string arg2, string arg3) ParseCmds = {
             processedCmd = TRUE;
             Race_Cmd_SetSubmode(self, RACE_SUBMODE_PRESS);
             break;
+        case "press":
+            processedCmd = TRUE;
+            Race_Cmd_Press(self);
+            break;
         case "say":
         case "say_team":
-            if (arg2 == "race" || arg2 == "!race" || arg2 == "/race" || arg2 == "\"race\"" || arg2 == "\"!race\"") {
-                Race_Cmd_Race(self);
-            } else if (arg2 == "unrace" || arg2 == "!unrace" || arg2 == "/unrace" || arg2 == "\"unrace\"" || arg2 == "\"!unrace\"") {
-                Race_Cmd_Unrace(self);
-            } else if (arg2 == "top10" || arg2 == "!top10" || arg2 == "records" || arg2 == "!records" || arg2 == "\"top10\"") {
-                Race_Cmd_Top10(self);
-            } else if (arg2 == "queue" || arg2 == "!queue" || arg2 == "\"queue\"") {
-                Race_Cmd_Queue(self);
-            } else if (arg2 == "mode_cap" || arg2 == "!mode_cap" || arg2 == "\"mode_cap\"") {
-                Race_Cmd_SetSubmode(self, RACE_SUBMODE_CAP);
-            } else if (arg2 == "mode_touch" || arg2 == "!mode_touch" || arg2 == "\"mode_touch\"") {
-                Race_Cmd_SetSubmode(self, RACE_SUBMODE_TOUCH);
-            } else if (arg2 == "mode_press" || arg2 == "!mode_press" || arg2 == "\"mode_press\"") {
-                Race_Cmd_SetSubmode(self, RACE_SUBMODE_PRESS);
+            if (race_mode) {
+                float prefix_len = strlen(arg1);
+                string chat_msg = substring(raw, prefix_len, strlen(raw) - prefix_len);
+                // Trim leading/trailing spaces and surrounding quotes from messagemode payload
+                while (strlen(chat_msg) > 0 && (substring(chat_msg, 0, 1) == " " || substring(chat_msg, 0, 1) == "\"")) {
+                    chat_msg = substring(chat_msg, 1, strlen(chat_msg) - 1);
+                }
+                while (strlen(chat_msg) > 0 && (substring(chat_msg, strlen(chat_msg) - 1, 1) == " " || substring(chat_msg, strlen(chat_msg) - 1, 1) == "\"" || substring(chat_msg, strlen(chat_msg) - 1, 1) == "\n" || substring(chat_msg, strlen(chat_msg) - 1, 1) == "\r")) {
+                    chat_msg = substring(chat_msg, 0, strlen(chat_msg) - 1);
+                }
+                chat_msg = strtolower(chat_msg);
+                if (chat_msg == "race" || chat_msg == "!race" || chat_msg == "/race") {
+                    processedCmd = TRUE;
+                    Race_Cmd_Race(self);
+                } else if (chat_msg == "unrace" || chat_msg == "!unrace" || chat_msg == "/unrace") {
+                    processedCmd = TRUE;
+                    Race_Cmd_Unrace(self);
+                } else if (chat_msg == "top10" || chat_msg == "!top10" || chat_msg == "records" || chat_msg == "!records") {
+                    processedCmd = TRUE;
+                    Race_Cmd_Top10(self);
+                } else if (chat_msg == "queue" || chat_msg == "!queue") {
+                    processedCmd = TRUE;
+                    Race_Cmd_Queue(self);
+                } else if (chat_msg == "mode_cap" || chat_msg == "!mode_cap") {
+                    processedCmd = TRUE;
+                    Race_Cmd_SetSubmode(self, RACE_SUBMODE_CAP);
+                } else if (chat_msg == "mode_touch" || chat_msg == "!mode_touch") {
+                    processedCmd = TRUE;
+                    Race_Cmd_SetSubmode(self, RACE_SUBMODE_TOUCH);
+                } else if (chat_msg == "mode_press" || chat_msg == "!mode_press") {
+                    processedCmd = TRUE;
+                    Race_Cmd_SetSubmode(self, RACE_SUBMODE_PRESS);
+                }
             }
             break;
         case "changeteam":

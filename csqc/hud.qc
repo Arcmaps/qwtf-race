@@ -294,9 +294,9 @@ void() Hud_DrawMapMenuPanel = {
     local vector fillsize = panel.FillSize * panel.Scale;
     local float alpha = fo_hud_editor ? 0.2 : 0.92;
     local vector position = getPanelPosition(panel);
-    if (!fo_hud_editor && (position.x < 0 || position.x + fillsize.x > ScreenSize.x)) {
-        position.x = max(0, (ScreenSize.x - fillsize.x) / 2);
-        panel.Position.x = position.x;
+    if (!fo_hud_editor) {
+        position = [max(0, (ScreenSize.x - fillsize.x) / 2), max(0, (ScreenSize.y - fillsize.y) / 2)];
+        panel.Position = position;
     }
     if (panel.Display)
         setcursormode(TRUE);
@@ -360,7 +360,7 @@ void() Hud_DrawMapMenuPanel = {
         }
     }
 
-    // 3. Bottom row: 'Change Now' and 'Vote' options
+    // 3. Bottom row: 'Vote' option
     string target_map = (vote_list_filter != "") ? vote_list_filter : race_selected_map;
     float current_vote_selected = (target_map != "" && current_vote && current_vote.name == target_map);
 
@@ -368,18 +368,7 @@ void() Hud_DrawMapMenuPanel = {
     float bot_y = position.y + fillsize.y - padding - bot_h;
     float act_btn_w = 110 * panel.Scale;
 
-    vector change_pos = [position.x + fillsize.x - padding * 2 - act_btn_w * 2 - gap_x, bot_y];
     vector vote_pos = [position.x + fillsize.x - padding * 2 - act_btn_w, bot_y];
-
-    if (hud_colour_button(HUDB_MAP_CHANGE, change_pos, [act_btn_w, bot_h], "Change Now", MENU_BUTTON, label_sz, MENU_TEXT_WARNING, SUI_ALIGN_CENTER, 0, 1, 1, 0)) {
-        if (target_map != "") {
-            if (is_admin) {
-                localcmd("cmd map ", target_map, "\n");
-            } else {
-                localcmd("rcon map ", target_map, "\n");
-            }
-        }
-    }
 
     if (current_vote_selected) {
         if (hud_colour_button(HUDB_MAP_VOTE, vote_pos, [act_btn_w, bot_h], "Unvote", MENU_BUTTON, label_sz, MENU_TEXT_1, SUI_ALIGN_CENTER, 0, 1, 1, 0)) {
@@ -1061,6 +1050,9 @@ void Hud_DrawRaceOverlay(float width, float height) {
         float elapsed = max(0, time - rstart);
         main_line = strcat("RACE TIME: ", CSQC_FormatRaceTime(elapsed));
         main_col = '0.2 1 0.2';
+    } else if (rstate == RACE_STATE_ARMED) {
+        main_line = "GO! - 00.000s";
+        main_col = '0.2 1 0.2';
     } else if (rstate == RACE_STATE_COUNTDOWN && rstart > time) {
         float cd = max(0, rstart - time);
         main_line = sprintf("COUNTDOWN: %0.1fs", cd);
@@ -1068,7 +1060,7 @@ void Hud_DrawRaceOverlay(float width, float height) {
     } else if (rstate == RACE_STATE_PRERUN && rstart > time) {
         float ready_rem = max(0, ceil(rstart - time));
         if (team_no == TEAM_BLUE) {
-            main_line = sprintf("TYPE 'race' TO START (%ds left)", ready_rem);
+            main_line = sprintf("PICK CLASS OR TYPE 'race' (%ds left)", ready_rem);
             main_col = '0.3 0.8 1';
         } else {
             main_line = sprintf("Queue #%d - Racer readying (%ds)", qpos, ready_rem);
@@ -1128,10 +1120,10 @@ void Hud_DrawRaceOverlay(float width, float height) {
             c_none_flag = show_none;
             c_sub_init = TRUE;
         }
-        vector sub_sz = '8 8 0';
+        vector sub_sz = '11 11 0';
         float sub_w = stringwidth(c_sub_str, TRUE, sub_sz);
-        drawstring([(width - sub_w) / 2, y, 0], c_sub_str, sub_sz, '0.85 0.85 0.85', 0.9, 0);
-        y += 12;
+        drawstring([(width - sub_w) / 2, y, 0], c_sub_str, sub_sz, '0.753 0.753 0.753', 1, 0);
+        y += 15;
     }
 
     if (rstate == RACE_STATE_PRERUN || rstate == RACE_STATE_NONE) {

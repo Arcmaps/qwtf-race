@@ -18,6 +18,7 @@
 
 #define MAX_RACE_RECORDS 10
 #define RACE_MAX_RUN_TIME 90.0
+#define RACE_ARMED_GRACE_TIME 5.0
 #define MAX_CACHED_GOALS 32
 #define MAX_CACHED_BREAKABLES 64
 
@@ -236,6 +237,14 @@ static void () Race_SaveRecords = {
     }
 };
 
+static string (string raw_name) Race_SanitizeRecordName = {
+    string s = strdecolorize(raw_name);
+    while (strlen(s) > 0 && substring(s, 0, 1) == "@") {
+        s = substring(s, 1, strlen(s) - 1);
+    }
+    return s;
+};
+
 static void () Race_LoadRecords = {
     if (race_records_loaded && race_loaded_map == mapname && race_loaded_submode == race_submode && mapname != "")
         return;
@@ -276,7 +285,7 @@ static void () Race_LoadRecords = {
             if (t > 0) {
                 map_records[num_map_records].rec_time = t;
                 map_records[num_map_records].rec_split = stof(argv(1));
-                map_records[num_map_records].racer = strzone(argv(2));
+                map_records[num_map_records].racer = strzone(Race_SanitizeRecordName(argv(2)));
                 map_records[num_map_records].playerclass = (argc >= 4) ? stof(argv(3)) : PC_SOLDIER;
                 map_records[num_map_records].date = strzone((argc >= 5) ? argv(4) : "");
                 num_map_records++;
@@ -326,7 +335,7 @@ static float (entity pl, float elapsed, float split) Race_InsertRecord = {
 
     map_records[insert_idx].rec_time = elapsed;
     map_records[insert_idx].rec_split = split;
-    map_records[insert_idx].racer = strzone(strdecolorize(pl.netname));
+    map_records[insert_idx].racer = strzone(Race_SanitizeRecordName(pl.netname));
     map_records[insert_idx].playerclass = pl.playerclass;
     map_records[insert_idx].date = strzone(strftime(TRUE, "%Y-%m-%d %H:%M"));
 
@@ -573,6 +582,15 @@ static float (entity exclude_pl) Race_CountWaitingPlayers = {
     return cnt;
 };
 
+static float (entity pl) Race_IsSoloPlayer = {
+    for (float i = 0; i < num_race_active_players; i++) {
+        entity e = race_active_players[i];
+        if (e != world && e != pl && !e.has_disconnected)
+            return FALSE;
+    }
+    return TRUE;
+};
+
 static void (entity pl, float to_back) Race_MakeQueuedSpectator = {
     entity oldself = self;
     self = pl;
@@ -633,6 +651,8 @@ static void (entity pl, float to_back) Race_MakeQueuedSpectator = {
     Race_UpdateQueuePositions();
 };
 
+static float race_suppress_class_menu;
+
 static void (entity pl) Race_AssignActiveRacer = {
     race_active_racer = pl;
     pl.race_afk_waiting = 0;
@@ -672,11 +692,12 @@ static void (entity pl) Race_AssignActiveRacer = {
 
     // Open class selection menu so the racer can pick/change class before countdown
     UpdateClientClasses(pl, TEAM_BLUE);
-    UpdateClientMenu_Class(pl);
+    if (!race_suppress_class_menu)
+        UpdateClientMenu_Class(pl);
 
-    bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s is up on ^4BLUE^7 team! (15s to pick class and type '^2race^7')\n", pl.netname));
-    sprint(pl, PRINT_HIGH, "^2Your turn to race!^7 Pick your class (1-9) and type '^2race^7' in console within 15 seconds (or '^3unrace^7' to skip).\n");
-    CenterPrint(pl, "\n\n\bYour turn on BLUE team!\b\nPick your class & type '\srace\s' within 15s\n");
+    bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s is up on ^4BLUE^7 team! (15s to pick a class or type '^2race^7')\n", pl.netname));
+    sprint(pl, PRINT_HIGH, "^2Your turn to race!^7 Pick your class (1-9) to start immediately, or type '^2race^7' (or '^3unrace^7' to spectate).\n");
+    CenterPrint(pl, "\n\n\bYour turn on BLUE team!\b\nPick a class (1-9) or type '\srace\s'\n");
     Race_SetServerStatus(strcat("Pre-Race: ", pl.netname));
 };
 
@@ -730,6 +751,7 @@ void (entity pl) Race_OnClientConnect = {
     stuffcmd(pl, "alias mode_cap \"cmd mode_cap\"\n");
     stuffcmd(pl, "alias mode_touch \"cmd mode_touch\"\n");
     stuffcmd(pl, "alias mode_press \"cmd mode_press\"\n");
+    stuffcmd(pl, "alias press \"cmd press\"\n");
 };
 
 void (entity pl) Race_OnClientDisconnect = {
@@ -776,20 +798,45 @@ float (entity pl) Race_OnPutClientInServer = {
     return FALSE;
 };
 
+static void (entity pl) Race_PlaceAtSpawn = {
+    entity spot = Race_GetBlueSpawn();
+    if (spot == world)
+        return;
+    vector base = spot.origin + '0 0 1';
+    tracebox(base, VEC_HULL_MIN, VEC_HULL_MAX, base - '0 0 32', MOVE_NOMONSTERS, pl);
+    if (!trace_startsolid && trace_fraction < 1.0) {
+        if (vlen(pl.origin - trace_endpos) > 0.5)
+            setorigin(pl, trace_endpos);
+        pl.flags |= (FL_ONGROUND | FL_JUMPRELEASED);
+    } else {
+        if (vlen(pl.origin - base) > 0.5)
+            setorigin(pl, base);
+        pl.flags &= ~FL_ONGROUND;
+        pl.flags |= FL_JUMPRELEASED;
+    }
+};
+
 void (entity pl) Race_PostPutClientInServer = {
     if (pl != race_active_racer)
         return;
 
     entity spot = Race_GetBlueSpawn();
     if (spot != world) {
-        setorigin(pl, spot.origin + '0 0 1');
+        Race_PlaceAtSpawn(pl);
         pl.angles = spot.angles;
         pl.fixangle = 1;
     }
 
     if (pl.race_state == RACE_STATE_PRERUN || pl.race_state == RACE_STATE_COUNTDOWN) {
+        pl.movetype = MOVETYPE_NONE;
         pl.velocity = '0 0 0';
         pl.tfstate |= (TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
+        TeamFortress_SetSpeed(pl);
+    } else if (pl.race_state == RACE_STATE_ARMED) {
+        pl.movetype = MOVETYPE_NONE;
+        pl.velocity = '0 0 0';
+        pl.tfstate &= ~TFSTATE_CANT_MOVE;
+        pl.tfstate |= TFSTATE_NO_WEAPON;
         TeamFortress_SetSpeed(pl);
     }
 };
@@ -810,6 +857,8 @@ float (entity pl, float newteam) Race_AllowTeamChange = {
     return FALSE;
 };
 
+void (entity pl) Race_Cmd_Race;
+
 float (entity pl, float newclass) Race_HandleClassChange = {
     if (newclass < 1 || newclass > 10) {
         sprint(pl, PRINT_HIGH, "Invalid class choice. Please use values 1-10.\n");
@@ -823,6 +872,7 @@ float (entity pl, float newclass) Race_HandleClassChange = {
         if (race_active_racer == world) {
             pl.race_afk_waiting = 0;
             Race_AssignActiveRacer(pl);
+            Race_Cmd_Race(pl);
             return TRUE;
         }
         sprint(pl, PRINT_HIGH, sprintf("^4[RACE]^7 Saved class ^2%s^7 for your upcoming turn (Queue #%d).\n",
@@ -831,31 +881,28 @@ float (entity pl, float newclass) Race_HandleClassChange = {
         return TRUE;
     }
 
-    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_COUNTDOWN) {
+    if (pl.race_state == RACE_STATE_RUNNING) {
         sprint(pl, PRINT_HIGH, sprintf("^4[RACE]^7 Class ^2%s^7 saved for your next run! (Type '^3unrace^7' to abort current run)\n",
             TeamFortress_GetClassName(newclass)));
         UpdateClientMenu_Close(pl);
         return TRUE;
     }
 
-    // In RACE_STATE_PRERUN: switch class immediately at the fixed Blue spawn
+    // In PRERUN, COUNTDOWN, or ARMED (before timer starts): switch class immediately and start 3s countdown
     pl.playerclass = newclass;
     pl.nextpc = newclass;
-    entity oldself = self;
-    self = pl;
-    PutClientInServer();
-    self = oldself;
-
+    pl.race_state = RACE_STATE_PRERUN;
     UpdateClientMenu_Close(pl);
-    float rem = max(0, ceil(pl.race_ready_deadline - time));
-    sprint(pl, PRINT_HIGH, sprintf("^4[RACE]^7 Class set to ^2%s^7. Type '^2race^7' within %ds to start the 3s countdown!\n",
-        TeamFortress_GetClassName(pl.playerclass), rem));
+    Race_Cmd_Race(pl);
     return TRUE;
 };
 
 void (entity pl) Race_Cmd_Race = {
     if (intermission_running)
         return;
+
+    Menu_Close(pl);
+    UpdateClientMenu_Close(pl);
 
     if (pl.classname == "observer") {
         clientcommand(pl, "join");
@@ -866,6 +913,7 @@ void (entity pl) Race_Cmd_Race = {
 
     if (race_active_racer == world) {
         Race_AssignActiveRacer(pl);
+        return;
     }
 
     if (pl != race_active_racer) {
@@ -880,7 +928,7 @@ void (entity pl) Race_Cmd_Race = {
         return;
     }
 
-    if (pl.race_state == RACE_STATE_RUNNING) {
+    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_ARMED) {
         if (Race_CountWaitingPlayers(pl) > 0) {
             sprint(pl, PRINT_HIGH, "^4[RACE]^7 Run already in progress! Type '^3unrace^7' to abandon your run.\n");
             return;
@@ -906,14 +954,13 @@ void (entity pl) Race_Cmd_Race = {
     // Reset map and respawn racer cleanly at the fixed Blue spawn for the 3-second countdown
     Race_ResetMapState();
 
-    float cd_rtt = min(max(pl.client_ping, 0), 180) / 1000.0;
     pl.race_state = RACE_STATE_COUNTDOWN;
-    pl.race_start_time = time + 3.0 + cd_rtt;
+    pl.race_start_time = time + 3.0;
     pl.race_last_tick = 4;
     pl.race_flag_split_time = 0;
 
     race_state_global = RACE_STATE_COUNTDOWN;
-    race_timer_start = pl.race_start_time - cd_rtt;
+    race_timer_start = pl.race_start_time;
     race_split_time = 0;
 
     entity oldself = self;
@@ -928,6 +975,7 @@ void (entity pl) Race_Cmd_Race = {
     }
     W_UpdateCurrentWeapon(pl);
     W_UpdateWeaponModel(pl);
+    pl.movetype = MOVETYPE_NONE;
     pl.velocity = '0 0 0';
     pl.tfstate |= (TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
     pl.attack_finished = time + 3.05;
@@ -986,9 +1034,9 @@ void (entity pl) Race_Cmd_Unrace = {
         return;
     }
 
-    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_COUNTDOWN) {
+    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_COUNTDOWN || pl.race_state == RACE_STATE_ARMED) {
         bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s abandoned the run (unrace).\n", pl.netname));
-        Race_EndTurn(pl, "abandoned run", TRUE);
+        Race_EndTurn(pl, "abandoned run", FALSE);
     } else {
         bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s yielded their turn (unrace).\n", pl.netname));
         Race_EndTurn(pl, "yielded turn", FALSE);
@@ -1038,8 +1086,26 @@ void (entity pl) Race_Cmd_Queue = {
     sprint(pl, PRINT_HIGH, "\n");
 };
 
+void (entity pl) Race_Cmd_Press = {
+    if (!race_mode || race_submode == RACE_SUBMODE_PRESS)
+        return;
+    if (pl != race_active_racer)
+        return;
+
+    entity b = find(world, classname, "func_button");
+    while (b != world) {
+        entity oldself = self;
+        self = b;
+        self.enemy = pl;
+        activator = pl;
+        button_fire();
+        self = oldself;
+        b = find(b, classname, "func_button");
+    }
+};
+
 static void (entity pl, float elapsed, float split, float rank, float prev_best, float sm) Race_NotifyExternal = {
-    string clean_name = clearString(strdecolorize(pl.netname));
+    string clean_name = clearString(Race_SanitizeRecordName(pl.netname));
     string cls_name = TeamFortress_GetClassName(pl.playerclass);
     string ts = ISOTimemillis();
     string ev_type = Race_SubmodeEventType(sm);
@@ -1174,6 +1240,11 @@ void (entity pl) Race_OnButtonPress = {
 };
 
 void (entity pl, float newmode) Race_Cmd_SetSubmode = {
+    if (pl != race_active_racer) {
+        sprint(pl, PRINT_HIGH, "^4[RACE]^7 Only the current racer can change the race mode.\n");
+        return;
+    }
+
     if (newmode != RACE_SUBMODE_CAP && newmode != RACE_SUBMODE_TOUCH && newmode != RACE_SUBMODE_PRESS)
         newmode = RACE_SUBMODE_CAP;
 
@@ -1194,7 +1265,7 @@ void (entity pl, float newmode) Race_Cmd_SetSubmode = {
         pl.netname, Race_SubmodeDisplayName(newmode)));
 
     if (race_active_racer != world &&
-        (race_active_racer.race_state == RACE_STATE_RUNNING || race_active_racer.race_state == RACE_STATE_COUNTDOWN)) {
+        (race_active_racer.race_state == RACE_STATE_RUNNING || race_active_racer.race_state == RACE_STATE_COUNTDOWN || race_active_racer.race_state == RACE_STATE_ARMED)) {
         Race_EndTurn(race_active_racer, "mode changed", TRUE);
     }
 };
@@ -1203,11 +1274,69 @@ void (entity pl) Race_OnPlayerDie = {
     if (!race_mode || pl != race_active_racer)
         return;
 
-    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_COUNTDOWN) {
+    if (pl.race_state == RACE_STATE_RUNNING || pl.race_state == RACE_STATE_COUNTDOWN || pl.race_state == RACE_STATE_ARMED) {
         float run_dur = max(0, time - pl.race_start_time);
         bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s died -- run ended (%s).\n", pl.netname, Race_FormatTime(run_dur)));
     }
     Race_EndTurn(pl, "died", TRUE);
+};
+
+static float (entity pl) Race_HasFirstInput = {
+    if (input_movevalues != '0 0 0' || pl.movement != '0 0 0')
+        return TRUE;
+    if (pl.button0 || pl.button2 || (input_buttons & (BUTTON_ATTACK | BUTTON_JUMP | BUTTON_SPECIAL1 | BUTTON_SPECIAL2)))
+        return TRUE;
+    switch (pl.impulse) {
+        case TF_GRENADE_1:
+        case TF_GRENADE_2:
+        case TF_GRENADE_T:
+        case TF_GRENADE_PT_1:
+        case TF_GRENADE_PT_2:
+        case TF_DASH:
+        case TF_DETPACK:
+        case TF_DETPACK_5:
+        case TF_DETPACK_20:
+        case TF_DETPACK_50:
+        case TF_SPECIAL_SKILL1:
+        case TF_SPECIAL_SKILL2:
+            return TRUE;
+    }
+    return FALSE;
+};
+
+static void (entity r) Race_StartRunOnInput = {
+    r.race_state = RACE_STATE_RUNNING;
+    r.race_start_time = time;
+    r.race_last_tick = 91;
+    r.race_flag_split_time = 0;
+
+    race_state_global = RACE_STATE_RUNNING;
+    race_timer_start = time;
+    race_split_time = 0;
+
+    Race_PlaceAtSpawn(r);
+    r.movetype = MOVETYPE_WALK;
+    r.velocity = '0 0 0';
+    r.angles_x = r.v_angle_x / -3;
+    r.angles_y = r.v_angle_y;
+    r.angles_z = 0;
+    r.race_prev_origin = r.origin;
+    r.race_prev_time = time;
+    r.tfstate &= ~(TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
+    r.attack_finished = 0;
+
+    entity oldself = self;
+    self = r;
+    if (IsSlotNull(r.current_slot) || IsSlotMelee(r.current_slot) || r.weapon == 0) {
+        r.current_slot = W_BestWeaponSlot();
+        r.queue_slot = SlotNull;
+    }
+    W_UpdateCurrentWeapon(r);
+    TeamFortress_SetSpeed(r);
+    W_UpdateWeaponModel(r);
+    self = oldself;
+
+    Race_SetServerStatus(strcat("Racing: ", r.netname));
 };
 
 void (entity pl) Race_PreThink = {
@@ -1222,15 +1351,32 @@ void (entity pl) Race_PreThink = {
         return;
     }
 
-    // Active racer in PRERUN or COUNTDOWN: keep anchored at the fixed Blue spawn pad with 0 velocity
-    if (pl.race_state == RACE_STATE_PRERUN || pl.race_state == RACE_STATE_COUNTDOWN) {
-        entity spot = Race_GetBlueSpawn();
-        if (spot != world) {
-            vector lock_pos = spot.origin + '0 0 1';
-            if (vlen(pl.origin - lock_pos) > 2) {
-                setorigin(pl, lock_pos);
-            }
+    // Active racer in ARMED state: start run on first input, stay suspended (no gravity) until then
+    if (pl.race_state == RACE_STATE_ARMED) {
+        if (Race_HasFirstInput(pl)) {
+            Race_StartRunOnInput(pl);
+            return;
         }
+        Race_PlaceAtSpawn(pl);
+        pl.movetype = MOVETYPE_NONE;
+        pl.velocity = '0 0 0';
+        pl.angles_x = pl.v_angle_x / -3;
+        pl.angles_y = pl.v_angle_y;
+        pl.angles_z = 0;
+        if (pl.tfstate & TFSTATE_CANT_MOVE) {
+            pl.tfstate &= ~TFSTATE_CANT_MOVE;
+            TeamFortress_SetSpeed(pl);
+        }
+        pl.tfstate |= TFSTATE_NO_WEAPON;
+        pl.attack_finished = time + 0.1;
+        RemovePrimedGrenades(pl);
+        return;
+    }
+
+    // Active racer in PRERUN or COUNTDOWN: keep suspended at the fixed Blue spawn pad with 0 velocity
+    if (pl.race_state == RACE_STATE_PRERUN || pl.race_state == RACE_STATE_COUNTDOWN) {
+        Race_PlaceAtSpawn(pl);
+        pl.movetype = MOVETYPE_NONE;
         pl.velocity = '0 0 0';
         pl.tfstate |= (TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
         pl.attack_finished = time + 0.2;
@@ -1275,60 +1421,56 @@ void () Race_Controller_Think = {
             }
         }
         if (time >= r.race_ready_deadline) {
-            bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s did not type 'race' within 15 seconds and was moved to the back of the queue.\n", r.netname));
-            Race_EndTurn(r, "15s timeout", FALSE);
+            if (Race_IsSoloPlayer(r)) {
+                sprint(r, PRINT_HIGH, "^4[RACE]^7 Ready timer expired -- pick a class or type '^2race^7' (or '^3unrace^7' to spectate).\n");
+                Race_EndTurn(r, "15s timeout", TRUE);
+            } else {
+                bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s did not start within 15 seconds and was moved to the back of the queue.\n", r.netname));
+                Race_EndTurn(r, "15s timeout", FALSE);
+            }
             return;
         }
     } else if (r.race_state == RACE_STATE_COUNTDOWN) {
         self.nextthink = time + 0.013;
-        float rtt = min(max(r.client_ping, 0), 180) / 1000.0;
-        float cue_time = r.race_start_time - rtt;
-        float cd_rem = ceil(cue_time - time);
+        float cd_rem = ceil(r.race_start_time - time);
         if (cd_rem < r.race_last_tick && cd_rem >= 1) {
             r.race_last_tick = cd_rem;
             CenterPrint(r, strcat("\n\n\bRace starts in:\b ", ftos(cd_rem), "...\n\nClass: ", TeamFortress_GetClassName(r.playerclass), "\n"));
             Race_BroadcastSound("play buttons/switch04.wav\n");
         }
-        if (time >= cue_time && r.race_last_tick > 0) {
-            // Send GO! cue early by RTT so the racer's first input arrives right as server unfreezes at race_start_time
-            r.race_last_tick = 0;
+        if (time >= r.race_start_time) {
+            // GO! Enter ARMED state: suspended at spawn, timer starts on first input (5s grace period)
+            r.race_state = RACE_STATE_ARMED;
+            r.race_ready_deadline = time + RACE_ARMED_GRACE_TIME;
+            r.race_last_tick = 6;
+            r.race_flag_split_time = 0;
+
+            r.movetype = MOVETYPE_NONE;
+            r.velocity = '0 0 0';
+            r.tfstate &= ~TFSTATE_CANT_MOVE;
+            r.tfstate |= TFSTATE_NO_WEAPON;
+            TeamFortress_SetSpeed(r);
+
+            race_state_global = RACE_STATE_ARMED;
+            race_timer_start = r.race_ready_deadline;
+            race_split_time = 0;
+
             CenterPrint(r, "\n\n\bGO!\b\n");
             Race_BroadcastSound("play misc/talk.wav\n");
         }
-        if (time >= r.race_start_time) {
-            // Unfreeze racer and start server clock at exact T
-            r.race_state = RACE_STATE_RUNNING;
-            r.race_start_time = time;
-            r.race_last_tick = 91;
-            r.race_flag_split_time = 0;
-
-            race_state_global = RACE_STATE_RUNNING;
-            race_timer_start = time;
-            race_split_time = 0;
-
-            entity spot = Race_GetBlueSpawn();
-            if (spot != world) {
-                setorigin(r, spot.origin + '0 0 1');
-                r.angles = spot.angles;
-            }
-            r.velocity = '0 0 0';
-            r.race_prev_origin = r.origin;
-            r.race_prev_time = time;
-            r.tfstate &= ~(TFSTATE_CANT_MOVE | TFSTATE_NO_WEAPON);
-            r.attack_finished = 0;
-
-            entity oldself = self;
-            self = r;
-            if (IsSlotNull(r.current_slot) || IsSlotMelee(r.current_slot) || r.weapon == 0) {
-                r.current_slot = W_BestWeaponSlot();
-                r.queue_slot = SlotNull;
-            }
-            W_UpdateCurrentWeapon(r);
-            TeamFortress_SetSpeed(r);
-            W_UpdateWeaponModel(r);
-            self = oldself;
-
-            Race_SetServerStatus(strcat("Racing: ", r.netname));
+    } else if (r.race_state == RACE_STATE_ARMED) {
+        float arm_rem = ceil(r.race_ready_deadline - time);
+        if (arm_rem < r.race_last_tick && arm_rem > 0) {
+            r.race_last_tick = arm_rem;
+            if (arm_rem <= 3)
+                stuffcmd(r, "play buttons/switch04.wav\n");
+        }
+        if (time >= r.race_ready_deadline) {
+            bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s's attempt ended -- no input within 5 seconds after GO!\n", r.netname));
+            CenterPrint(r, "\n\n\bRUN FAILED!\b\nNo input within 5s after GO!\n");
+            stuffcmd(r, "play misc/medkey.wav\n");
+            Race_EndTurn(r, "5s start timeout", TRUE);
+            return;
         }
     } else if (r.race_state == RACE_STATE_RUNNING) {
         float run_elapsed = time - r.race_start_time;

@@ -70,7 +70,7 @@ void Menu_Cancel() ;
 fo_menu* InProgressMenu;
 fo_menu* CurrentMenu;
 
-static string qwtf_live = "^7QWTF ^4RACE";
+static string qwtf_live = "^xb04QWTF Race";
 
 fo_menu_option MenuSpacer = {"","","","",FO_MENU_STATE_SPACER};
 
@@ -147,7 +147,7 @@ var fo_menu FO_MENU_TEAM = {
     }
 };
 var fo_menu FO_MENU_CLASS = {
-    [0,0], [300,200], "Select Class", FO_MENU_FLAG_USE_MOUSE | FO_MENU_FLAG_CENTER | FO_MENU_FLAG_SHOW_SHORTCUTS | FO_MENU_FLAG_SHOW_VALUES, {
+    [0,0], [460,200], "Select Class", FO_MENU_FLAG_USE_MOUSE | FO_MENU_FLAG_CENTER | FO_MENU_FLAG_SHOW_SHORTCUTS | FO_MENU_FLAG_SHOW_VALUES, {
         {"1","Scout","","Fastest but weakest. Has a scanner (menu) and a `dash` (special)",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 1\n");Menu_Cancel();},MENU_BUTTON},
         {"2","Sniper","","Long charge times but powerful hits.",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 2\n");Menu_Cancel();},MENU_BUTTON},
         {"3","Soldier","","All-rounder. Has a rocket launcher.",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 3\n");Menu_Cancel();},MENU_BUTTON},
@@ -157,7 +157,7 @@ var fo_menu FO_MENU_CLASS = {
         {"7","Pyro","","Can still pull off smaller rjs. ",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 7\n");Menu_Cancel();},MENU_BUTTON},
         {"8","Spy","","Can disguise as the enemy and feign death",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 8\n");Menu_Cancel();},MENU_BUTTON},
         {"9","Engineer","","Can build sentry guns and ammo dispensers. Also has powerful EMP grenades as secondaries",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 9\n");Menu_Cancel();},MENU_BUTTON},
-        {"0","Random Playerclass","","Class will be randomly chosen upon each spawn.",FO_MENU_STATE_NORMAL,{localcmd("cmd changeclass 10\n");Menu_Cancel();},MENU_BUTTON},
+        {"0","Change Map","","Open the map selection menu",FO_MENU_STATE_NORMAL,{showVoteMenu(TRUE);},MENU_BUTTON},
     }, 10, TRUE, {
         if(intermission) {
             Menu_Cancel();
@@ -688,8 +688,9 @@ vector fo_menu_draw(fo_menu * menu) = {
     }
 
     local float padding = 4 * scale, titleoffset = 36 * scale;
+    local float two_col = (menu == &FO_MENU_CLASS);
     local vector menusize = menu.size * scale;
-    local vector buttonsize = [menusize.x - padding * 2, 24];
+    local vector buttonsize = two_col ? [(menusize.x - padding * 3) / 2, 24] : [menusize.x - padding * 2, 24];
     local vector buttonpos = position;
     local float buttonhover = FALSE;
     local vector smalltext = MENU_TEXT_SMALL * textscale, mediumtext = MENU_TEXT_MEDIUM * textscale;
@@ -698,9 +699,13 @@ vector fo_menu_draw(fo_menu * menu) = {
     local vector bgcolour = (menu.flags & FO_MENU_FLAG_WARNING)?MENU_BG_WARNING:MENU_BG;
     local vector bordercolour = (menu.flags & FO_MENU_FLAG_WARNING)?MENU_BORDER_WARNING:MENU_BORDER;
     
-    menusize.y = titleoffset + menu.num_opts * (buttonsize.y + padding);
-    
-    if (sui_is_held(menu->id)) {
+    menusize.y = titleoffset + (two_col ? 5 : menu.num_opts) * (buttonsize.y + padding);
+
+    if (two_col) {
+        position = [max(0, (ScreenSize.x - menusize.x) / 2), max(0, (ScreenSize.y - menusize.y) / 2)];
+    }
+
+    if (!two_col && sui_is_held(menu->id)) {
         position = position + [Mouse.x, Mouse.y] - HudSettings.MousePos;
         MenuPanel.Position = MenuPanel.Position + [Mouse.x, Mouse.y] - HudSettings.MousePos;
     }
@@ -741,29 +746,30 @@ vector fo_menu_draw(fo_menu * menu) = {
             }
             
             if(menu.options[i].name) {
-                buttonpos = position + [padding, titleoffset + row * (buttonsize.y + padding)];
+                float col = two_col ? ((row >= 5) ? 1 : 0) : 0;
+                float drow = two_col ? ((row >= 5) ? (row - 5) : row) : row;
+                float col_x = position.x + padding + col * (buttonsize.x + padding);
+                buttonpos = [col_x, position.y + titleoffset + drow * (buttonsize.y + padding)];
                 buttonhover = (Mouse.x > buttonpos.x && Mouse.y > buttonpos.y && Mouse.x < (buttonpos.x + buttonsize.x) && Mouse.y < (buttonpos.y + buttonsize.y));
                 if(buttonhover) {
                     SBAR.Hint = menu.options[i].description;
                 }
 
                 if(menu.options[i].state == FO_MENU_STATE_NORMAL) {
-                    //if(hud_colour_button(strcat("fo_menu_",menu.title,"_",menu.options[i].name), position + [padding, titleoffset + row * (buttonsize.y + padding)] + shortcutoffset, buttonsize - shortcutoffset - valueoffset, menu.options[i].name, menu.options[i].colour, smalltext, SUI_ALIGN_START, padding * 3 + smalltext.x)) {
                     if(hud_colour_button(menu.options[i].id, buttonpos, buttonsize, menu.options[i].name, menu.options[i].colour, smalltext, MENU_TEXT_1, alignment, shortcutoffset.x, 0.6, 1, 0)) {
                         menu.options[i].action();
                     }
                 } else if(menu.options[i].state == FO_MENU_STATE_DISABLED) {
                     if(menu.options[i].name) {
-                        //sui_border_box(position + [padding, titleoffset + row * (buttonsize.y + padding)] + shortcutoffset, buttonsize - shortcutoffset - valueoffset, 1, bgcolour, 0.4, 0);
                         sui_border_box(buttonpos, buttonsize, 1, bgcolour, 0.4, 0);
                         float disabledtextoffset = 0;
                         if(alignment == SUI_ALIGN_START) {
-                            disabledtextoffset = padding + shortcutoffset.x;
+                            disabledtextoffset = shortcutoffset.x;
                         } else {
-                            padding + (buttonsize.x / 2) - stringwidth(menu.options[i].name,1,smalltext) / 2; //Centered
+                            disabledtextoffset = (buttonsize.x / 2) - stringwidth(menu.options[i].name,1,smalltext) / 2;
                         }
                         HRC_drawstring(
-                            position + [disabledtextoffset, titleoffset + row * (buttonsize.y + padding) + (buttonsize.y / 2) - (MENU_TEXT_SMALL.y / 2)], 
+                            [col_x + disabledtextoffset, buttonpos.y + (buttonsize.y / 2) - (MENU_TEXT_SMALL.y / 2)], 
                             menu.options[i].name, 
                             smalltext, 
                             MENU_TEXT_2, 
@@ -775,7 +781,7 @@ vector fo_menu_draw(fo_menu * menu) = {
                 }
                 if(menu.options[i].shortcut) {
                     HRC_drawstring(
-                        position + [padding*3, titleoffset + row * (buttonsize.y + padding) + (buttonsize.y / 2) - (smalltext.y / 2)], 
+                        [col_x + padding*2, buttonpos.y + (buttonsize.y / 2) - (smalltext.y / 2)], 
                         menu.options[i].shortcut, 
                         smalltext, 
                         MENU_TEXT_3, 
@@ -785,9 +791,8 @@ vector fo_menu_draw(fo_menu * menu) = {
                 }
                 if(menu.options[i].value) {
                     HRC_drawstring(
-                        position + [menusize.x - padding*4 - stringwidth(menu.options[i].value,1,smalltext) , titleoffset + row * (buttonsize.y + padding) + (buttonsize.y / 2) - (smalltext.y / 2)], 
+                        [col_x + buttonsize.x - padding*3 - stringwidth(menu.options[i].value,1,smalltext), buttonpos.y + (buttonsize.y / 2) - (smalltext.y / 2)], 
                         menu.options[i].value, 
-                        //strcat(ftos(row),"/",ftos(i)),
                         smalltext, 
                         MENU_TEXT_4, 
                         1, 
@@ -963,7 +968,7 @@ void TF_Menu_Class(float force) = {
         Menu_Cancel();
         return;
     }
-    if(fo_hud_menu_active && force != 1)
+    if(fo_hud_menu_active && !force)
         return;
     CurrentMenu = &FO_MENU_CLASS;
     fo_hud_menu_active = TRUE;

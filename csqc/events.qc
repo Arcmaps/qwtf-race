@@ -210,7 +210,7 @@ void() CSQC_Parse_Event = {
                     TF_Menu_Team(2);
                     break;
                 case CLIENT_MENU_CLASS:
-                    TF_Menu_Class(1);
+                    TF_Menu_Class(2);
                     break;
                 case CLIENT_MENU_DROPAMMO:
                     TF_Menu_DropAmmo(FALSE);
@@ -287,11 +287,16 @@ void() CSQC_Parse_Event = {
                 } else {
                     float class_max = readfloat();
                     if(class_max < 0) {
-                        FO_MENU_CLASS.options[i].value = "-";
-                        FO_MENU_CLASS.options[i].state = FO_MENU_STATE_DISABLED;
+                        if (i < 9) {
+                            FO_MENU_CLASS.options[i].value = "-";
+                            FO_MENU_CLASS.options[i].state = FO_MENU_STATE_DISABLED;
+                        }
                     } else {
-                        FO_MENU_CLASS.options[i].value = strcat(ftos(readbyte()),"/",ftos(class_max));
-                        FO_MENU_CLASS.options[i].state = FO_MENU_STATE_NORMAL;
+                        float cur_cnt = readbyte();
+                        if (i < 9) {
+                            FO_MENU_CLASS.options[i].value = strcat(ftos(cur_cnt),"/",ftos(class_max));
+                            FO_MENU_CLASS.options[i].state = FO_MENU_STATE_NORMAL;
+                        }
                     }
                 }
             }
@@ -426,6 +431,10 @@ void() CSQC_Parse_Event = {
             break;
         case MSG_MENU_CANCEL:
             Menu_Cancel();
+            if (getHudPanel(HUDP_MAP_MENU)->Display) {
+                FO_Hud_SetDisplay(HUDP_MAP_MENU, FALSE);
+                setcursormode(FALSE);
+            }
             break;
     }
 }

@@ -1665,7 +1665,7 @@ void () ClientKill = {
             sprint(self, PRINT_HIGH, "Use 'changeclass' to switch classes, or type 'race' to start the countdown!\n");
             return;
         }
-        if (self.race_state == RACE_STATE_COUNTDOWN || self.race_state == RACE_STATE_RUNNING) {
+        if (self.race_state == RACE_STATE_COUNTDOWN || self.race_state == RACE_STATE_ARMED || self.race_state == RACE_STATE_RUNNING) {
             Race_Cmd_Unrace(self);
             return;
         }
