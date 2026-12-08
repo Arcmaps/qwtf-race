@@ -1,4 +1,4 @@
-QWTF Race Server 1.4
+QWTF Race Server 1.5
 ====================
 
 The server files here are already compiled and run on Windows. Click run_race_server_win.bat to start the server.
@@ -22,6 +22,10 @@ If 'race' is selected before class, Soldier will be chosen by default.
 Change map with 'cmd votemap mapname' or the new Map Menu
 
 ---------------
+
+Version 1.5
+
+-Minor bug fixes and ease-of-use changes.
 
 Version 1.4
 
