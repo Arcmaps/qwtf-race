@@ -1473,6 +1473,7 @@ enum {
 #define RACE_STATE_PRERUN       1
 #define RACE_STATE_COUNTDOWN    2
 #define RACE_STATE_RUNNING      3
+#define RACE_STATE_ARMED        4
 
 #define RACE_SUBMODE_CAP        0
 #define RACE_SUBMODE_TOUCH      1
