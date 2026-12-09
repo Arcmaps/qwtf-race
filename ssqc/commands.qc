@@ -403,6 +403,10 @@ float (string raw, string arg1, string arg2, string arg3) ParseCmds = {
             processedCmd = TRUE;
             Race_Cmd_Top10(self);
             break;
+        case "race_top10_close":
+            processedCmd = TRUE;
+            Race_Cmd_Top10Close(self);
+            break;
         case "queue":
             processedCmd = TRUE;
             Race_Cmd_Queue(self);

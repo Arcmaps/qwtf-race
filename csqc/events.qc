@@ -210,7 +210,11 @@ void() CSQC_Parse_Event = {
                     TF_Menu_Team(2);
                     break;
                 case CLIENT_MENU_CLASS:
-                    TF_Menu_Class(2);
+                    if (race_top10_open) {
+                        race_top10_open_class = TRUE;
+                    } else {
+                        TF_Menu_Class(2);
+                    }
                     break;
                 case CLIENT_MENU_DROPAMMO:
                     TF_Menu_DropAmmo(FALSE);
@@ -430,11 +434,37 @@ void() CSQC_Parse_Event = {
             Predictable_Sound(stime, targ, samp, chan, org, vol);
             break;
         case MSG_MENU_CANCEL:
+            race_top10_open = FALSE;
+            race_top10_expires_at = 0;
             Menu_Cancel();
             if (getHudPanel(HUDP_MAP_MENU)->Display) {
                 FO_Hud_SetDisplay(HUDP_MAP_MENU, FALSE);
                 setcursormode(FALSE);
             }
+            break;
+        case MSG_RACE_TOP10:
+            race_top10_submode = readbyte();
+            race_top10_highlight = readbyte();
+            race_top10_open_class = readbyte();
+            if (race_top10_map != "")
+                strunzone(race_top10_map);
+            race_top10_map = strzone(readstring());
+            race_top10_count = min(readbyte(), 10);
+            for (float rti = 0; rti < race_top10_count; rti++) {
+                if (race_top10_racer[rti] != "")
+                    strunzone(race_top10_racer[rti]);
+                race_top10_racer[rti] = strzone(readstring());
+                race_top10_class[rti] = readbyte();
+                race_top10_time[rti] = readfloat();
+                race_top10_split[rti] = readfloat();
+            }
+            Menu_Cancel();
+            if (getHudPanel(HUDP_MAP_MENU)->Display)
+                FO_Hud_SetDisplay(HUDP_MAP_MENU, FALSE);
+            race_top10_open = TRUE;
+            race_top10_opened_at = time;
+            race_top10_expires_at = time + 5.0;
+            setcursormode(TRUE);
             break;
     }
 }

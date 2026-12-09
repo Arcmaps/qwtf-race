@@ -1134,6 +1134,117 @@ void Hud_DrawRaceOverlay(float width, float height) {
     }
 }
 
+void Race_CloseTop10Scoreboard() {
+    if (!race_top10_open)
+        return;
+    race_top10_open = FALSE;
+    race_top10_expires_at = 0;
+    setcursormode(FALSE);
+    float should_open_class = (race_top10_open_class || (team_no == TEAM_BLUE && getstatf(STAT_RACE_STATE) == RACE_STATE_PRERUN)) ? TRUE : FALSE;
+    race_top10_open_class = FALSE;
+    if (should_open_class) {
+        localcmd("cmd race_top10_close\n");
+        TF_Menu_Class(2);
+    }
+}
+
+void Hud_DrawRaceTop10Scoreboard(float width, float height) {
+    if (!race_top10_open || race_top10_count <= 0)
+        return;
+
+    // Auto-close after 5 seconds and open Class Menu for the active racer
+    if (race_top10_expires_at > 0 && time >= race_top10_expires_at) {
+        Race_CloseTop10Scoreboard();
+        return;
+    }
+
+    // Auto-close if a new countdown begins (never close on stale RACE_STATE_RUNNING from the finished run)
+    float rstate = getstatf(STAT_RACE_STATE);
+    if (time >= race_top10_opened_at + 0.3 && (rstate == RACE_STATE_COUNTDOWN || rstate == RACE_STATE_ARMED)) {
+        race_top10_open = FALSE;
+        race_top10_expires_at = 0;
+        setcursormode(FALSE);
+        return;
+    }
+
+    float show_split = (race_top10_submode == RACE_SUBMODE_CAP) ? TRUE : FALSE;
+    float box_w = show_split ? 460 : 390;
+    float row_h = 18;
+    float pad = 14;
+    float box_h = 54 + race_top10_count * row_h + 12;
+    float bx = max(0, (width - box_w) / 2);
+    float by = max(0, (height - box_h) / 2);
+
+    // Dark panel background + crisp border
+    drawfill([bx, by, 0], [box_w, box_h, 0], '0.07 0.07 0.09', 0.92, 0);
+    drawfill([bx, by, 0], [box_w, 2, 0], '0.733 0 0.267', 1, 0);
+    drawfill([bx, by + box_h - 1, 0], [box_w, 1, 0], '0.35 0.35 0.4', 0.9, 0);
+    drawfill([bx, by, 0], [1, box_h, 0], '0.35 0.35 0.4', 0.9, 0);
+    drawfill([bx + box_w - 1, by, 0], [1, box_h, 0], '0.35 0.35 0.4', 0.9, 0);
+
+    string mode_label = "CAP";
+    if (race_top10_submode == RACE_SUBMODE_TOUCH)
+        mode_label = "TOUCH";
+    else if (race_top10_submode == RACE_SUBMODE_PRESS)
+        mode_label = "PRESS";
+
+    string title = sprintf("TOP 10 %s RECORDS - %s", mode_label, race_top10_map);
+    vector title_sz = '12 12 0';
+    float title_w = stringwidth(title, TRUE, title_sz);
+    drawstring([bx + (box_w - title_w) / 2, by + 12, 0], title, title_sz, '1 1 1', 1, 0);
+
+    // Column headers
+    float hdr_y = by + 34;
+    vector hdr_sz = '9 9 0';
+    vector hdr_col = '0.7 0.7 0.75';
+    float col_rank = bx + pad;
+    float col_name = bx + pad + 38;
+    float col_cls  = bx + pad + 198;
+    float col_time = bx + pad + 292;
+    float col_spl  = bx + pad + 372;
+
+    drawstring([col_rank, hdr_y, 0], "#", hdr_sz, hdr_col, 1, 0);
+    drawstring([col_name, hdr_y, 0], "PLAYER", hdr_sz, hdr_col, 1, 0);
+    drawstring([col_cls,  hdr_y, 0], "CLASS", hdr_sz, hdr_col, 1, 0);
+    drawstring([col_time, hdr_y, 0], "TIME", hdr_sz, hdr_col, 1, 0);
+    if (show_split)
+        drawstring([col_spl, hdr_y, 0], "SPLIT", hdr_sz, hdr_col, 1, 0);
+
+    drawfill([bx + pad, hdr_y + 13, 0], [box_w - pad * 2, 1, 0], '0.35 0.35 0.4', 0.8, 0);
+
+    // Rows
+    vector row_sz = '10 10 0';
+    vector col_cherry = '0.733 0 0.267';
+    vector col_white = '1 1 1';
+    float y = by + 54;
+
+    for (float i = 0; i < race_top10_count; i++) {
+        float is_hi = ((i + 1) == race_top10_highlight) ? TRUE : FALSE;
+        vector txt_col = is_hi ? col_cherry : col_white;
+
+        if (is_hi) {
+            drawfill([bx + pad - 4, y - 3, 0], [box_w - pad * 2 + 8, row_h - 1, 0], '1 1 1', 0.08, 0);
+        }
+
+        string r_str = sprintf("#%d", i + 1);
+        string n_str = race_top10_racer[i];
+        if (strlen(n_str) > 15)
+            n_str = substring(n_str, 0, 15);
+        string c_str = ClassToString(race_top10_class[i]);
+        string t_str = CSQC_FormatRaceTime(race_top10_time[i]);
+
+        drawstring([col_rank, y, 0], r_str, row_sz, txt_col, 1, 0);
+        drawstring([col_name, y, 0], n_str, row_sz, txt_col, 1, 0);
+        drawstring([col_cls,  y, 0], c_str, row_sz, txt_col, 1, 0);
+        drawstring([col_time, y, 0], t_str, row_sz, txt_col, 1, 0);
+        if (show_split && race_top10_split[i] > 0) {
+            drawstring([col_spl, y, 0], CSQC_FormatRaceTime(race_top10_split[i]), row_sz, txt_col, 1, 0);
+        }
+        y += row_h;
+    }
+
+}
+
 void Hud_UpdateView(float width, float height, float menushown) {
     ScreenSize = [width, height, menushown];
 
@@ -1141,6 +1252,7 @@ void Hud_UpdateView(float width, float height, float menushown) {
         Hud_Demo(width, height);
 
     Hud_DrawRaceOverlay(width, height);
+    Hud_DrawRaceTop10Scoreboard(width, height);
 
     if (time < center_message.expiry && game_state.spawn_gen == center_message.gen)
         Hud_RenderCenterPrint(width, height);

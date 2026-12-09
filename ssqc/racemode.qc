@@ -652,6 +652,7 @@ static void (entity pl, float to_back) Race_MakeQueuedSpectator = {
 };
 
 static float race_suppress_class_menu;
+static float race_top10_pause_until;
 
 static void (entity pl) Race_AssignActiveRacer = {
     race_active_racer = pl;
@@ -697,7 +698,8 @@ static void (entity pl) Race_AssignActiveRacer = {
 
     bprint(PRINT_HIGH, sprintf("^4[RACE]^7 %s is up on ^4BLUE^7 team! (15s to pick a class or type '^2race^7')\n", pl.netname));
     sprint(pl, PRINT_HIGH, "^2Your turn to race!^7 Pick your class (1-9) to start immediately, or type '^2race^7' (or '^3unrace^7' to spectate).\n");
-    CenterPrint(pl, "\n\n\bYour turn on BLUE team!\b\nPick a class (1-9) or type '\srace\s'\n");
+    if (!race_suppress_class_menu)
+        CenterPrint(pl, "\n\n\bYour turn on BLUE team!\b\nPick a class (1-9) or type '\srace\s'\n");
     Race_SetServerStatus(strcat("Pre-Race: ", pl.netname));
 };
 
@@ -960,6 +962,7 @@ void (entity pl) Race_Cmd_Race = {
     pl.race_flag_split_time = 0;
 
     race_state_global = RACE_STATE_COUNTDOWN;
+    race_top10_pause_until = 0;
     race_timer_start = pl.race_start_time;
     race_split_time = 0;
 
@@ -1002,6 +1005,7 @@ static void (entity pl, string reason, float allow_solo_repeat) Race_EndTurn = {
     pl.race_flag_split_time = 0;
     pl.race_queue_time = time;
 
+    race_top10_pause_until = 0;
     race_active_racer = world;
     race_state_global = RACE_STATE_NONE;
     race_timer_start = 0;
@@ -1149,6 +1153,45 @@ static void (entity pl, float elapsed, float split, float rank, float prev_best,
     }
 };
 
+void (entity pl) Race_Cmd_Top10Close = {
+    if (pl != race_active_racer || pl.race_state != RACE_STATE_PRERUN)
+        return;
+    if (race_top10_pause_until > 0) {
+        race_top10_pause_until = 0;
+        pl.race_ready_deadline = time + 15.0;
+        pl.race_last_tick = 16;
+        race_timer_start = pl.race_ready_deadline;
+    }
+};
+
+static void (float highlight_rank, float sm) Race_BroadcastTop10Scoreboard = {
+    if (highlight_rank < 1 || highlight_rank > 10 || num_map_records <= 0)
+        return;
+
+    float cnt = min(num_map_records, 10);
+    entity e = nextent(world);
+    while (e != world) {
+        if ((e.classname == "player" || e.classname == "observer") && !e.has_disconnected && infokeyf(e, INFOKEY_P_CSQCACTIVE)) {
+            msg_entity = e;
+            WriteByte(MSG_MULTICAST, SVC_CGAMEPACKET);
+            WriteByte(MSG_MULTICAST, MSG_RACE_TOP10);
+            WriteByte(MSG_MULTICAST, sm);
+            WriteByte(MSG_MULTICAST, highlight_rank);
+            WriteByte(MSG_MULTICAST, (e == race_active_racer) ? 1 : 0);
+            WriteString(MSG_MULTICAST, mapname);
+            WriteByte(MSG_MULTICAST, cnt);
+            for (float i = 0; i < cnt; i++) {
+                WriteString(MSG_MULTICAST, map_records[i].racer);
+                WriteByte(MSG_MULTICAST, map_records[i].playerclass);
+                WriteFloat(MSG_MULTICAST, map_records[i].rec_time);
+                WriteFloat(MSG_MULTICAST, map_records[i].rec_split);
+            }
+            multicast('0 0 0', MULTICAST_ONE_R_NOSPECS);
+        }
+        e = nextent(e);
+    }
+};
+
 static void (entity pl, float sm) Race_CompleteRun = {
     if (!race_mode || pl != race_active_racer || pl.race_state != RACE_STATE_RUNNING)
         return;
@@ -1200,7 +1243,21 @@ static void (entity pl, float sm) Race_CompleteRun = {
     Race_NotifyExternal(pl, elapsed, split, rank, prev_map_best, sm);
 
     // Complete turn and rotate queue (or start new 15s prerun if solo)
-    Race_EndTurn(pl, "completed run", TRUE);
+    // If this run made the Top 10, show the scoreboard first; closing it opens the Class Menu for the racer
+    if (rank >= 1 && rank <= 10) {
+        race_suppress_class_menu = TRUE;
+        Race_EndTurn(pl, "completed run", TRUE);
+        race_suppress_class_menu = FALSE;
+        if (race_active_racer != world && race_active_racer.race_state == RACE_STATE_PRERUN) {
+            race_top10_pause_until = time + 5.0;
+            race_active_racer.race_ready_deadline = time + 20.0;
+            race_active_racer.race_last_tick = 16;
+            race_timer_start = 0;
+        }
+        Race_BroadcastTop10Scoreboard(rank, sm);
+    } else {
+        Race_EndTurn(pl, "completed run", TRUE);
+    }
 };
 
 void (entity pl) Race_OnFlagPickup = {
@@ -1410,6 +1467,20 @@ void () Race_Controller_Think = {
     entity r = race_active_racer;
 
     if (r.race_state == RACE_STATE_PRERUN) {
+        if (race_top10_pause_until > 0) {
+            if (time < race_top10_pause_until) {
+                r.race_ready_deadline = time + 15.0;
+                r.race_last_tick = 16;
+                race_timer_start = 0;
+                return;
+            }
+            race_top10_pause_until = 0;
+            r.race_ready_deadline = time + 15.0;
+            r.race_last_tick = 16;
+            race_timer_start = r.race_ready_deadline;
+            UpdateClientClasses(r, TEAM_BLUE);
+            UpdateClientMenu_Class(r);
+        }
         float rem = ceil(r.race_ready_deadline - time);
         if (rem < r.race_last_tick && rem > 0) {
             r.race_last_tick = rem;
@@ -1508,6 +1579,7 @@ void () Race_Init = {
     org_game = 1;
     login_required = 0;
 
+    race_top10_pause_until = 0;
     race_blue_spawn = world;
     race_pending_capture_player = world;
     race_last_time = 0;

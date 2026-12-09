@@ -3,6 +3,21 @@ void Menu_Cancel();
 // TRUE --> capture input
 // FALSE --> pass input on
 float(float evtype, float scanx, float chary, float devid) CSQC_InputEvent = {
+    if (race_top10_open) {
+        if (evtype == IE_KEYDOWN) {
+            if (scanx == K_ESCAPE || scanx == K_SPACE || scanx == K_ENTER || scanx == K_KP_ENTER || scanx == K_MOUSE1) {
+                if (time >= race_top10_opened_at + 0.25)
+                    Race_CloseTop10Scoreboard();
+                return TRUE;
+            }
+        } else if (evtype == IE_MOUSEABS) {
+            Mouse.x = scanx;
+            Mouse.y = chary;
+            return TRUE;
+        }
+        return FALSE;
+    }
+
     if (fo_hud_editor || fo_hud_menu_active) {
         sui_input_event(evtype, scanx, chary, devid);
         float menu_mouse = (fo_hud_menu_active && (CurrentMenu.flags & FO_MENU_FLAG_USE_MOUSE));

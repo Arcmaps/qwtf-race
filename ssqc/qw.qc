@@ -832,6 +832,7 @@ float (entity pl, float newclass) Race_HandleClassChange;
 void (entity pl) Race_Cmd_Race;
 void (entity pl) Race_Cmd_Unrace;
 void (entity pl) Race_Cmd_Top10;
+void (entity pl) Race_Cmd_Top10Close;
 void (entity pl) Race_Cmd_Queue;
 void (entity pl) Race_Cmd_Press;
 void (entity pl) Race_OnFlagPickup;

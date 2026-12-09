@@ -913,3 +913,18 @@ struct {
 struct {
     string login_token;
 } Config;
+
+// Race Top 10 Scoreboard overlay state
+float race_top10_open;
+float race_top10_opened_at;
+float race_top10_expires_at;
+float race_top10_submode;
+float race_top10_highlight;
+float race_top10_open_class;
+float race_top10_count;
+string race_top10_map;
+string race_top10_racer[10];
+float race_top10_class[10];
+float race_top10_time[10];
+float race_top10_split[10];
+void Race_CloseTop10Scoreboard();
