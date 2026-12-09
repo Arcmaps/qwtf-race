@@ -25,6 +25,8 @@ Change map with 'cmd votemap mapname' or the new Map Menu
 
 Version 1.5
 
+-Added Scoreboard
+
 -Minor bug fixes and ease-of-use changes.
 
 Version 1.4
